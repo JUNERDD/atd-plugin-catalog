@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import tarfile
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -114,8 +115,26 @@ def put(key, file, condition, cache):
 
 
 def read_public(base, name):
-    with urllib.request.urlopen(base + name, timeout=30) as response:
+    request = urllib.request.Request(base + name, headers={"User-Agent": "Atd-Plugin-Catalog-Publisher/1.0"})
+    with urllib.request.urlopen(request, timeout=30) as response:
         return response.read(50 * 1024 * 1024 + 1)
+
+
+def check_origin(root):
+    expected = root.read_bytes()
+    name = f"{json.loads(expected)['signed']['version']}.root.json"
+    if METADATA.fullmatch(name) is None:
+        raise ValueError("Invalid trust root version")
+    key = f"metadata/{name}"
+    try:
+        actual = read_public(ORIGIN, key)
+    except urllib.error.HTTPError as error:
+        # The first release of a trust root will stage its public copy later.
+        if error.code == 404:
+            return
+        raise ValueError(f"The publisher cannot read {ORIGIN}{key} (HTTP {error.code})") from error
+    if actual != expected:
+        raise ValueError(f"The public trust root at {ORIGIN}{key} differs from the reviewed file")
 
 
 def make_mirror(release, state, mirror):
@@ -196,14 +215,17 @@ def promote(release, state, mirror):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("task", choices=("unpack", "fetch-previous", "stage", "promote"))
+    parser.add_argument("task", choices=("check-origin", "unpack", "fetch-previous", "stage", "promote"))
+    parser.add_argument("--root", type=Path)
     parser.add_argument("--release", type=Path)
     parser.add_argument("--state", type=Path)
     parser.add_argument("--mirror", type=Path)
     parser.add_argument("--asset", type=Path)
     parser.add_argument("--receipt", type=Path)
     args = parser.parse_args()
-    if args.task == "unpack":
+    if args.task == "check-origin":
+        check_origin(args.root)
+    elif args.task == "unpack":
         unpack(args.asset, json.loads(args.receipt.read_bytes()), args.release / "targets")
     elif args.task == "fetch-previous":
         fetch_previous(args.state)
