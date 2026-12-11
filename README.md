@@ -24,6 +24,9 @@ Set `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` directly in each GitHub enviro
 bucket-scoped Object Read & Write credentials for `atd-plugin-catalog`. Use separate tokens
 so each environment can be revoked independently. The R2 account ID is stored in the
 environments. The public paths have no credentials and immutable objects are cacheable.
+On Cloudflare, disable Browser Integrity Check for `GET` and `HEAD` under `/metadata/`
+and `/targets/` on `plugins.atd.best` so the publisher and other non-browser clients can
+read the signed objects.
 
 ## Migrate the existing market
 
