@@ -27,6 +27,8 @@ environments. The public paths have no credentials and immutable objects are cac
 On Cloudflare, disable Browser Integrity Check for `GET` and `HEAD` under `/metadata/`
 and `/targets/` on `plugins.atd.best` so the publisher and other non-browser clients can
 read the signed objects.
+Pull request checks lint the release workflow and probe the public origin with the
+publisher's HTTP client. Production repeats that probe before loading signing keys.
 
 ## Migrate the existing market
 
