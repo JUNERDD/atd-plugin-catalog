@@ -1,0 +1,1 @@
+{"headers":[{"source":"/metadata/timestamp.json","headers":[{"key":"Cache-Control","value":"no-store"}]}],"rewrites":[{"source":"/metadata/:file*","destination":"https://junerdd.github.io/atd-plugin-catalog/metadata/:file*"},{"source":"/targets/:file*","destination":"https://junerdd.github.io/atd-plugin-catalog/targets/:file*"}]}
